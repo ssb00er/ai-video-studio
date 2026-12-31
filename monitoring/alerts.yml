@@ -1,0 +1,22 @@
+groups:
+  - name: studio
+    rules:
+      - alert: ApiDown
+        expr: up{job="api"} == 0
+        for: 1m
+        annotations: {action: "Check: docker compose logs api"}
+      - alert: WorkerDown
+        expr: worker_up == 0
+        for: 1m
+        annotations: {action: "Check: docker compose logs worker, then restart it"}
+      - alert: JobFailures
+        expr: delta(jobs_by_status{status="failed"}[5m]) > 0
+        annotations: {action: "Search worker logs for the failed job_id"}
+      - alert: QueueBacklog
+        expr: queue_length > 20
+        for: 2m
+        annotations: {action: "Check worker health or add concurrency"}
+      - alert: FrontendBroken
+        expr: frontend_ok == 0
+        for: 1m
+        annotations: {action: "Check config.js, roll back the frontend"}

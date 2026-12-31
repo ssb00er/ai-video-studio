@@ -1,0 +1,27 @@
+<!doctype html>
+<title>AI Video Studio</title>
+<h1>AI Video Studio (demo)</h1>
+<input id="user" placeholder="Test user ID" size="40">
+<button id="go">Generate Video</button>
+<p id="out"></p>
+<script src="config.js"></script>
+<script>
+go.onclick = async () => {
+  go.disabled = true;
+  const headers = {"X-User-Id": user.value.trim()};
+  try {
+    const res = await fetch(API_BASE + "/generate", {method: "POST",
+      headers: {...headers, "Idempotency-Key": crypto.randomUUID()}});
+    if (!res.ok) throw new Error("Request failed: " + res.status);
+    const {job_id} = await res.json();
+    let status = "queued";
+    while (status === "queued" || status === "running") {
+      out.textContent = "Job " + job_id + ": " + status;
+      await new Promise(r => setTimeout(r, 3000));
+      status = (await (await fetch(API_BASE + "/jobs/" + job_id, {headers})).json()).status;
+    }
+    out.textContent = "Job " + job_id + ": " + status;
+  } catch (e) { out.textContent = e.message; }
+  go.disabled = false;
+};
+</script>

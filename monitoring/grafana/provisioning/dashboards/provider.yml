@@ -1,0 +1,3 @@
+apiVersion: 1
+providers:
+  - {name: studio, options: {path: /var/lib/grafana/dashboards}}

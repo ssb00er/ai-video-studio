@@ -4,6 +4,7 @@ import time
 
 import psycopg
 from celery import Celery
+from obs import log
 
 app = Celery("tasks", broker="redis://redis:6379/0")
 app.conf.update(
@@ -42,6 +43,7 @@ def settle(job_id, success):
         if not success:
             conn.execute("UPDATE users SET credits = credits + 1 WHERE id = %s",
                          (user_id,))
+        log("job_settled", job_id=job_id, success=success)
 
 @app.task(name="tasks.generate", bind=True, max_retries=3)
 def generate(self, job_id):
