@@ -62,6 +62,10 @@ services:
     build: ./api
     command: python probe.py
 
+  k6:
+    image: grafana/k6:0.55.0
+    profiles: ["load"]
+    volumes: ["./load:/load:ro"]
     
 volumes:
   pgdata:
