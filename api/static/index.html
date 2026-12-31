@@ -8,7 +8,7 @@
 <script>
 go.onclick = async () => {
   go.disabled = true;
-  const headers = {"X-User-Id": user.value.trim()};
+  const headers = {"Authorization": "Bearer " + user.value.trim()};
   try {
     const res = await fetch(API_BASE + "/generate", {method: "POST",
       headers: {...headers, "Idempotency-Key": crypto.randomUUID()}});
